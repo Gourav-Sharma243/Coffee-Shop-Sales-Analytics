@@ -265,3 +265,113 @@ SELECT
     ROUND(total_sales, 2) AS total_sales
 FROM sales_data
 ORDER BY dayofmonth;
+
+-- ==========================================
+-- 7. SALES BY PRODUCT CATEGORY — MAY
+-- ==========================================
+-- Rank categories by total sales, highest first.
+
+SELECT
+    product_category,
+    CONCAT(
+        ROUND(SUM(transaction_qty * unit_price) / 1000, 2),
+        'K'
+    ) AS total_sales
+FROM coffee_shop_sales
+WHERE MONTH(transaction_date) = 5
+GROUP BY product_category
+ORDER BY SUM(transaction_qty * unit_price) DESC;
+
+
+-- ==========================================
+-- 8. TOP 10 PRODUCT TYPES BY SALES — MAY
+-- ==========================================
+
+SELECT
+    product_type,
+    CONCAT(
+        ROUND(SUM(transaction_qty * unit_price) / 1000, 2),
+        'K'
+    ) AS total_sales
+FROM coffee_shop_sales
+WHERE MONTH(transaction_date) = 5
+GROUP BY product_type
+ORDER BY SUM(transaction_qty * unit_price) DESC
+LIMIT 10;
+
+
+-- ==========================================
+-- 9. TOP 10 COFFEE PRODUCT TYPES — MAY
+-- ==========================================
+-- Include only products in the Coffee category.
+
+SELECT
+    product_type,
+    CONCAT(
+        ROUND(SUM(transaction_qty * unit_price) / 1000, 2),
+        'K'
+    ) AS total_sales
+FROM coffee_shop_sales
+WHERE MONTH(transaction_date) = 5
+  AND product_category = 'Coffee'
+GROUP BY product_type
+ORDER BY SUM(transaction_qty * unit_price) DESC
+LIMIT 10;
+
+
+-- ==========================================
+-- 10. SALES BY SELECTED DAY AND HOUR — MAY
+-- ==========================================
+-- Combine all Mondays in May, from 08:00 to 08:59.
+-- DAYOFWEEK(): Sunday = 1, Monday = 2, ..., Saturday = 7.
+-- HOUR(): 0–23.
+
+SELECT
+    CONCAT(
+        ROUND(SUM(transaction_qty * unit_price) / 1000, 1),
+        'K'
+    ) AS total_sales,
+    SUM(transaction_qty) AS total_quantity_sold,
+    COUNT(transaction_id) AS total_orders
+FROM coffee_shop_sales
+WHERE MONTH(transaction_date) = 5
+  AND DAYOFWEEK(transaction_date) = 2
+  AND HOUR(transaction_time) = 8;
+  
+  
+-- ==========================================
+-- 12. SALES BY HOUR — MAY
+-- ==========================================
+-- Combine sales for each hour across all days in May.
+-- Hours use the 24-hour clock: 0–23.
+
+SELECT
+    HOUR(transaction_time) AS hour_of_day,
+    CONCAT(
+        ROUND(SUM(unit_price * transaction_qty) / 1000, 1),
+        'K'
+    ) AS total_sales
+FROM coffee_shop_sales
+WHERE MONTH(transaction_date) = 5
+GROUP BY HOUR(transaction_time)
+ORDER BY hour_of_day;
+
+
+-- ==========================================
+-- 13. SALES BY DAY OF WEEK — MAY
+-- ==========================================
+-- Combine sales for each weekday across May.
+-- Sort from Sunday to Saturday.
+
+SELECT
+    DAYNAME(transaction_date) AS day_of_week,
+    CONCAT(
+        ROUND(SUM(unit_price * transaction_qty) / 1000, 1),
+        'K'
+    ) AS total_sales
+FROM coffee_shop_sales
+WHERE MONTH(transaction_date) = 5
+GROUP BY
+    DAYOFWEEK(transaction_date),
+    DAYNAME(transaction_date)
+ORDER BY DAYOFWEEK(transaction_date);
