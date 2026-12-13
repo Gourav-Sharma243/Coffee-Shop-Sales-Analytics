@@ -1,5 +1,7 @@
 # Coffee Shop Sales Analytics
 
+![Coffee Shop Sales report showing March 2023 KPIs, calendar heatmap, sales trends, store comparisons, product rankings, and hourly sales](Images/dashboard-preview.png)
+
 An analysis of coffee shop transactions using **MySQL, Power Query, DAX, and Power BI**. The project combines SQL analysis with an interactive report to explore sales growth, store performance, product demand, and sales patterns by date and hour.
 
 **Status:** SQL analysis and Power BI report completed.
@@ -37,8 +39,18 @@ The report brings together three store locations and answers these questions:
 | Product category comparison | Show category sales and growth |
 | Product type comparison | Identify leading product types and their growth |
 | Day-and-hour heatmap | Show sales patterns across weekdays and hours, with totals and data bars |
+| Custom report-page tooltips | Reveal date-specific and weekday/hour details when hovering over supported visuals |
 
 The single-page report uses a coffee-themed background, consistent colors, and compact labels to bring the analysis into one view.
+
+### Custom Tooltips
+
+Two custom tooltip views provide additional detail without adding more panels to the main report:
+
+- **Calendar-date tooltip:** displays the selected date alongside total sales, total orders, total quantity sold, and a comparison indicator.
+- **Weekday-and-hour tooltip:** displays the selected weekday and hour alongside the same three KPIs and a comparison indicator.
+
+Both tooltip layouts include a donut visual and use dedicated formatting so the selected context and KPI values remain readable in the smaller view. Hovering reveals the supporting detail while keeping the main report focused on trends and comparisons.
 
 ## Report Snapshot: March 2023
 
@@ -103,6 +115,66 @@ It uses `LAG()` for previous-month comparisons and CTEs with `AVG() OVER ()` to 
 - Used `DIVIDE()` and handled missing or zero previous-month values.
 - Built the KPI cards, sparklines, calendar, trend chart, comparisons, and hourly heatmap.
 - Added a month slicer to select the reporting period.
+- Designed custom report-page tooltips for calendar dates and weekday/hour selections.
+
+## Power BI Tables, Columns, and Measures
+
+The report contains two tables: `Coffee Shop Sales` for transaction data and sales calculations, and `Date Table` for calendar fields. The model also includes measures and helper fields for labels, tooltips, and formatting.
+
+### Coffee Shop Sales: Source Columns
+
+| Column | Description |
+|---|---|
+| `transaction_id` | Transaction identifier |
+| `transaction_date` | Date of the transaction |
+| `transaction_time` | Time of the transaction |
+| `transaction_qty` | Units sold in the transaction |
+| `store_id` | Store identifier |
+| `store_location` | Store location name |
+| `product_id` | Product identifier |
+| `unit_price` | Price per unit |
+| `product_category` | Product category |
+| `product_type` | Product type within a category |
+| `product_detail` | Detailed product description |
+
+### Date Table: Calendar Columns
+
+| Column | Role in the report |
+|---|---|
+| `Date` | Calendar date |
+| `Day Name` | Day label for calendar and weekday views |
+| `Day Number` | Numeric day field for calendar display |
+| `Month` | Month label |
+| `Month Number` | Numeric month field used for chronological sorting |
+| `Month Year` | Reporting-period label, such as Mar 2023 |
+| `Week Day Number` | Numeric weekday field used for ordering |
+| `Week Number` | Week-of-year field used in the calendar layout |
+| `Weekday / Weekend` | Classification for the weekday/weekend comparison |
+
+### KPI and Comparison Measures
+
+| Measures | Purpose |
+|---|---|
+| `Total Sales`, `Total Order`, `Total Quantity Sold` | Headline sales, order, and quantity metrics |
+| `Current Month Sales`, `Current Month Orders`, `Current Month Qty` | Current-month values used in comparisons |
+| `Previous Month Sales`, `Previous Month Orders`, `Previous Month Qty` | Previous-month values used in comparisons |
+| `MoM Growth & Diff Sales`, `MoM Growth & Diff Order`, `MoM Growth & Diff Qty` | Formatted growth percentages and absolute differences |
+| `Daily Avg Sales` | Daily-average measure used in sales analysis |
+
+### Report Helper Fields and Measures
+
+| Fields or measures | Role |
+|---|---|
+| `Hour` | Hour field for time-of-day analysis |
+| `Sales` | Row-level sales field |
+| `Colour For Bars` | Conditional bar formatting |
+| `Label for Product Category` | Category chart labels |
+| `Label for Product Type` | Product-type chart labels |
+| `Label for Store Location` | Store comparison labels |
+| `Tool Tip For Hour` | Hourly visual tooltip content |
+| `Foot Note`, `New MoM Label` | Supporting report text and labels |
+
+The model also contains a helper measure named `Placeholder`; it is separate from the business KPIs.
 
 ## Metric Definitions
 
@@ -126,6 +198,7 @@ Each transaction record is treated as one order. Order counts do not represent u
 - **Ranked by numeric sales:** sorted store and product results by actual amounts rather than K-formatted text.
 - **Improved date presentation:** used month-year labels, chronological month sorting, and a Monday-first calendar.
 - **Added context to headline metrics:** included previous-month differences, direction arrows, sparklines, and an average-sales reference line.
+- **Added detail on hover:** created custom tooltip views so users can inspect date and hour-level KPIs without crowding the main report.
 
 These changes improve calculation logic, readability, and presentation. Query performance was not benchmarked.
 
@@ -137,6 +210,7 @@ These changes improve calculation logic, readability, and presentation. Query pe
 | `SQL/coffee_shop_data_cleaning.sql` | Data preparation script |
 | `SQL/coffee_shop_sales_analysis.sql` | Sales analysis queries |
 | `PowerBI/Dashboard.pbix` | Completed Power BI report |
+| `Images/dashboard-preview.png` | Dashboard screenshot displayed at the top of this README |
 | `Images/` | Report image assets |
 | `README.md` | Project overview and instructions |
 
