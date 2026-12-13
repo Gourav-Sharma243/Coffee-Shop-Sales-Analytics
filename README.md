@@ -239,6 +239,3 @@ These changes improve calculation logic, readability, and presentation. Query pe
 - `K` means thousands. `CONCAT(..., 'K')` produces text, so chart calculations should use numeric amounts with display formatting applied separately.
 - The analysis covers sales revenue and transaction activity. Profit, margin, and customer retention are outside its scope because the required cost and customer data are not included.
 
-## Author
-
-[Gourav Sharma](https://github.com/Gourav-Sharma243)
